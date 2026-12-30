@@ -25,11 +25,13 @@
   "devDependencies": {
     "tsx": "^4.23.15"
   },
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "files": [
     "dist/**",
     "!dist/**/*.test.*",
     "!dist/**/*.map",
-    "LICENSE"
+    "LICENSE",
+    "LICENSE-MIT",
+    "LICENSING.md"
   ]
 }

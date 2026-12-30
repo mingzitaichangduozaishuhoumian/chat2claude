@@ -14,11 +14,13 @@
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "files": [
     "dist/**",
     "!dist/**/*.test.*",
     "!dist/**/*.map",
-    "LICENSE"
+    "LICENSE",
+    "LICENSE-MIT",
+    "LICENSING.md"
   ]
 }

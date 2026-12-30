@@ -37,7 +37,9 @@ For a focused test after the initial build:
 corepack pnpm exec vitest run packages/protocol-mapper/src/response.test.ts
 ```
 
-Before requesting review, run `corepack pnpm check` for code changes and check the relevant examples/links for documentation changes. Contributions should be yours to share under the existing [MIT license](LICENSE).
+Before requesting review, run `corepack pnpm check` for code changes and check the relevant examples/links for documentation changes. Submit only material you have authority to share under the current [LICENSE](LICENSE), unless a separately licensed component is explicitly identified and accepted by the maintainers. Contributors retain copyright; submission does not assign ownership or authorize arbitrary future relicensing. See [LICENSING.md](LICENSING.md) for the Anthropic restriction, ordinary-user exception and historical MIT boundary.
+
+新贡献适用当前 MITNC-1.0 许可；另有许可的组件须明确标注并经维护者接受。贡献者保留版权，提交不等于版权转让或任意未来换证授权。历史 MIT 权利和第三方许可继续有效；独立用户按第 2(c) 条为自己的非 Anthropic 目的选择工具或服务。
 
 ## Keep reports and patches safe
 

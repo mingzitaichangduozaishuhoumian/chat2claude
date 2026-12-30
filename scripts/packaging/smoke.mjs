@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { execFileSync, spawn } from 'node:child_process';
 import { chromium } from 'playwright-core';
-import { checkDistribution, cleanupTemp, json, root, sha256, tempDirectory, within } from './common.mjs';
+import { checkDistribution, cleanupTemp, isProjectPackage, json, projectLicenseFiles, projectLicenseMetadata, projectNpmLicense, root, sha256, tempDirectory, within } from './common.mjs';
 import { extractTar, extractZip } from './archives.mjs';
 
 const args = process.argv.slice(2).filter((arg) => arg !== '--');
@@ -18,6 +18,7 @@ const manifest = json(path.join(directory, 'release-manifest.json'));
 assert.match(manifest.version, /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/);
 assert.match(manifest.source.commit, /^[a-f0-9]{40}$/);
 assert.equal(typeof manifest.source.dirty, 'boolean');
+assert.deepEqual(manifest.license, projectLicenseMetadata);
 const prefix = `chat2claude-v${manifest.version}`;
 const expected = [`${prefix}-node.zip`, `${prefix}-node.tar.gz`, `${prefix}-windows-x64.zip`];
 assert.deepEqual(manifest.artifacts.map((item) => item.file).sort(), [...expected].sort());
@@ -188,8 +189,31 @@ try {
     assert.equal(inside.target, artifact.target);
     assert.equal(inside.runtime.bundled, artifact.target === 'windows-x64');
     assert.deepEqual(inside.dependencies, manifest.dependencies);
+    assert.deepEqual(inside.license, manifest.license);
     assert.equal(json(path.join(pack, 'app/package.json')).version, manifest.version);
+    assert.equal(json(path.join(pack, 'app/package.json')).license, projectNpmLicense);
+    const notices = new Map(projectLicenseFiles.map((name) => {
+      const file = path.join(pack, name);
+      assert(fs.statSync(file).isFile(), `Missing project license notice: ${name}`);
+      return [name, fs.readFileSync(file)];
+    }));
+    assert(notices.get('LICENSE').toString('utf8').includes(manifest.license.spdx));
     assert(!fs.existsSync(path.join(pack, 'app/node_modules/.pnpm')), 'Deployment still needs a pnpm virtual store');
+    for (const dependency of inside.dependencies) for (const location of dependency.locations) {
+      const directory = path.join(pack, location);
+      assert(within(pack, directory), 'Dependency location escapes the package');
+      const pkg = json(path.join(directory, 'package.json'));
+      assert.equal(pkg.name, dependency.name);
+      assert.equal(pkg.version, dependency.version);
+      assert.equal(typeof pkg.license === 'string' ? pkg.license : 'SEE LICENSE FILE', dependency.license);
+      if (isProjectPackage(pkg.name)) {
+        assert.equal(pkg.license, projectNpmLicense);
+        for (const [name, notice] of notices) {
+          assert(fs.readFileSync(path.join(directory, name)).equals(notice), `First-party license notice differs: ${pkg.name}/${name}`);
+          assert(dependency.licenseFiles.includes(`${location}/${name}`), `Missing license inventory entry: ${pkg.name}/${name}`);
+        }
+      }
+    }
     for (const dependency of inside.dependencies) for (const license of dependency.licenseFiles) {
       assert(within(pack, path.join(pack, license)) && fs.statSync(path.join(pack, license)).isFile());
     }

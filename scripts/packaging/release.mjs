@@ -3,7 +3,7 @@ import path from 'node:path';
 import { Readable, Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { execFileSync } from 'node:child_process';
-import { checkDistribution, cleanupTemp, git, json, materializeDeployment, pnpm, root, sha256, slash, tempDirectory, writeJson } from './common.mjs';
+import { checkDistribution, cleanupTemp, git, json, materializeDeployment, pnpm, projectLicenseFiles, projectLicenseMetadata, projectNpmLicense, root, sha256, slash, tempDirectory, writeJson } from './common.mjs';
 import { extractTar, extractZip, tarDirectory, zipDirectory } from './archives.mjs';
 
 const NODE_VERSION = '24.22.3';
@@ -28,9 +28,14 @@ const pkg = json(path.join(root, 'package.json'));
 const packageManager = `pnpm@${pnpm(['--version'], { stdio: 'pipe', encoding: 'utf8' }).trim()}`;
 if (packageManager !== pkg.packageManager) throw new Error('Use the exact packageManager version declared by this repository.');
 if (!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(pkg.version)) throw new Error('Invalid release version.');
+if (pkg.license !== projectNpmLicense) throw new Error('The root package must reference the project license file.');
 for (const name of ['apps/api', 'packages/chatgpt-backend', 'packages/claude-protocol', 'packages/protocol-mapper', 'packages/shared']) {
-  if (json(path.join(root, name, 'package.json')).version !== pkg.version) throw new Error('All workspace packages must share the release version.');
+  const workspace = json(path.join(root, name, 'package.json'));
+  if (workspace.version !== pkg.version) throw new Error('All workspace packages must share the release version.');
+  if (workspace.license !== projectNpmLicense) throw new Error(`Workspace package has inconsistent license metadata: ${workspace.name}`);
 }
+for (const name of projectLicenseFiles) if (!fs.statSync(path.join(root, name)).isFile()) throw new Error(`Missing project license notice: ${name}`);
+if (!fs.readFileSync(path.join(root, 'LICENSE'), 'utf8').includes(projectLicenseMetadata.spdx)) throw new Error('Project license identifier does not match release metadata.');
 const dirty = git(['status', '--porcelain=v1', '--untracked-files=all']).length > 0;
 if (dirty && !allowDirty) throw new Error('Release builds require a clean checkout. Use --allow-dirty only for a marked preflight build.');
 const source = { commit: git(['rev-parse', 'HEAD']), dirty };
@@ -82,7 +87,7 @@ try {
   const base = path.join(owned.directory, 'node-package');
   fs.mkdirSync(base);
   const dependencies = materializeDeployment(deploy, path.join(base, 'app'), path.join(snapshot, 'LICENSE'));
-  const publicFiles = ['.env.example', 'README.md', 'README.en.md', 'CHANGELOG.md', 'INSTALL.md', 'LICENSE', 'SUPPORT.md', 'SECURITY.md', 'CONTRIBUTING.md', 'CODE_OF_CONDUCT.md', 'config/models.json', 'docs/USAGE.zh-CN.md', 'docs/USAGE.en.md', 'docs/protocol-compatibility.md'];
+  const publicFiles = ['.env.example', 'README.md', 'README.en.md', 'CHANGELOG.md', 'INSTALL.md', ...projectLicenseFiles, 'SUPPORT.md', 'SECURITY.md', 'CONTRIBUTING.md', 'CODE_OF_CONDUCT.md', 'config/models.json', 'docs/USAGE.zh-CN.md', 'docs/USAGE.en.md', 'docs/protocol-compatibility.md'];
   for (const relative of publicFiles) {
     const target = path.join(base, relative);
     fs.mkdirSync(path.dirname(target), { recursive: true });
@@ -92,7 +97,7 @@ try {
   fs.chmodSync(path.join(base, 'start.sh'), 0o755);
   const provenance = { schemaVersion: 1, name: pkg.name, version: pkg.version, source, requiredNode: pkg.engines.node,
     build: { node: process.versions.node, packageManager: pkg.packageManager, platform: process.platform, arch: process.arch },
-    license: { spdx: 'MIT', file: 'LICENSE' }, dependencies };
+    license: projectLicenseMetadata, dependencies };
   const notes = '# Third-party licenses\n\nProduction dependency licenses are preserved at these paths:\n\n'
     + dependencies.map((item) => `- ${item.name}@${item.version} — ${item.license}: ${item.licenseFiles.map((file) => `[license](${file})`).join(', ')}`).join('\n') + '\n';
   fs.writeFileSync(path.join(base, 'THIRD_PARTY_LICENSES.md'), notes);
