@@ -14,7 +14,7 @@
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "dependencies": {
     "pngjs": "7.0.0"
   },
@@ -25,6 +25,8 @@
     "dist/**",
     "!dist/**/*.test.*",
     "!dist/**/*.map",
-    "LICENSE"
+    "LICENSE",
+    "LICENSE-MIT",
+    "LICENSING.md"
   ]
 }

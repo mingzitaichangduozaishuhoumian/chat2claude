@@ -2,6 +2,8 @@
 
 [中文](README.md) | **English**
 
+Licensing change: this checkout adopts [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE), a source-available license. Section 2(c) preserves independent users' tool choices for their own non-Anthropic purposes without granting Anthropic rights. Historical MIT permissions and third-party licenses remain intact; the published v0.3.3 release retains its original terms. See the [licensing scope and transition notes](LICENSING.md).
+
 Latest release: **0.3.3** · [Download](https://github.com/mingzitaichangduozaishuhoumian/chat2claude/releases/latest) · [Install and upgrade](INSTALL.md) · [Changelog](CHANGELOG.md)
 
 [![CI](https://github.com/mingzitaichangduozaishuhoumian/chat2claude/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mingzitaichangduozaishuhoumian/chat2claude/actions/workflows/ci.yml)
@@ -519,4 +521,6 @@ Outputs go to `dist-release/`. Building requires Git, development dependencies i
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+Newly covered material uses **MIT + NO CLAUDE License (MITNC-1.0)**, an entity-restricted source-available license rather than standard MIT or an OSI-approved open-source license. The frozen upstream 1.0 text is used with only the project copyright holder substituted. Excluded Parties receive no grant. Section 2(c) preserves independent users' tool choices for their own non-Anthropic purposes without granting Anthropic rights.
+
+Historical [MIT rights](LICENSE-MIT), including the already-MIT-licensed v0.3.3 material, and all separate third-party licenses remain intact. The new restriction cannot revoke prior MIT grants. See the controlling [LICENSE](LICENSE) and the bilingual [licensing explanation](LICENSING.md).

@@ -2,6 +2,8 @@
 
 **中文** | [English](README.en.md)
 
+许可变更：当前源码采用 [MIT + NO CLAUDE License（MITNC-1.0）](LICENSE)，属于带主体限制的源码可用许可。第 2(c) 条保留独立用户为自己的非 Anthropic 目的选择 Claude Code/Claude API 等工具的权利，但不向 Anthropic 授权。历史 MIT 权利和第三方许可保留；已发布的 v0.3.3 仍适用原条款。详见[许可范围与迁移说明](LICENSING.md)。
+
 最新发布版：**0.3.3** · [下载](https://github.com/mingzitaichangduozaishuhoumian/chat2claude/releases/latest) · [安装与升级](INSTALL.md) · [更新记录](CHANGELOG.md)
 
 [![CI](https://github.com/mingzitaichangduozaishuhoumian/chat2claude/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mingzitaichangduozaishuhoumian/chat2claude/actions/workflows/ci.yml)
@@ -517,6 +519,8 @@ corepack pnpm package:smoke
 - Vitest
 - Node.js runtime
 
-## 开源协议
+## 使用许可
 
-MIT。详见 [LICENSE](LICENSE)。
+当前受新条款覆盖的内容采用 **MIT + NO CLAUDE License（MITNC-1.0）**，按上游冻结的 1.0 原文，仅替换本项目版权人。Anthropic 及原文定义的被排除方不获得许可；独立用户（包括商业用户）依条款使用，第 2(c) 条保留其为自己的非 Anthropic 目的选择工具或服务的权利。
+
+这是源码可用许可，不是 MIT 或 OSI 批准的开源许可。历史 [MIT 原文](LICENSE-MIT)、第三方权利及普通用户例外均保留；新文件不能撤销已经授予的 MIT 权利。[LICENSE](LICENSE) 为英文正式条款，[LICENSING.md](LICENSING.md) 提供中英说明。

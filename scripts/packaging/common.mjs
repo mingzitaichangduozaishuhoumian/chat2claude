@@ -6,6 +6,13 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 export const root = fileURLToPath(new URL('../../', import.meta.url));
+export const projectNpmLicense = 'SEE LICENSE IN LICENSE';
+export const projectLicenseFiles = Object.freeze(['LICENSE', 'LICENSE-MIT', 'LICENSING.md']);
+export const projectLicenseMetadata = Object.freeze({
+  spdx: 'LicenseRef-MITNC-1.0',
+  file: 'LICENSE', legacyFile: 'LICENSE-MIT', noticeFile: 'LICENSING.md', osiApproved: false,
+});
+export const isProjectPackage = (name) => typeof name === 'string' && name.startsWith('@chatgpt-to-claude/');
 export const json = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
 export const slash = (value) => value.split(path.sep).join('/');
 export const writeJson = (file, value) => fs.writeFileSync(file, JSON.stringify(value, null, 2) + '\n');
@@ -68,6 +75,9 @@ function permitted(relative) {
  */
 export function materializeDeployment(deployRoot, destination, projectLicense) {
   const sourceRoot = fs.realpathSync(deployRoot);
+  const projectNotices = projectLicenseFiles.map((name) => ({ name,
+    source: name === 'LICENSE' ? projectLicense : path.join(path.dirname(projectLicense), name) }));
+  for (const notice of projectNotices) if (!fs.statSync(notice.source).isFile()) throw new Error(`Missing project license notice: ${notice.name}`);
   const inventory = new Map();
   const top = new Map();
   const dependencies = (pkg) => new Set([...Object.keys(pkg.dependencies ?? {}), ...Object.keys(pkg.optionalDependencies ?? {}), ...Object.keys(pkg.peerDependencies ?? {})]);
@@ -111,9 +121,22 @@ export function materializeDeployment(deployRoot, destination, projectLicense) {
       }));
     }
     writeJson(path.join(target, 'package.json'), deployed);
-    if (pkg.name.startsWith('@chatgpt-to-claude/')) fs.copyFileSync(projectLicense, path.join(target, 'LICENSE'));
+    const projectPackage = isProjectPackage(pkg.name);
+    if (projectPackage) {
+      if (pkg.license !== projectNpmLicense) throw new Error(`Project package has inconsistent license metadata: ${pkg.name}`);
+      for (const notice of projectNotices) fs.copyFileSync(notice.source, path.join(target, notice.name));
+    }
     const location = slash(path.relative(path.dirname(destination), target));
-    const licenseFiles = fs.readdirSync(target).filter((name) => /^(?:licen[sc]e|copying|notice)(?:[.-]|$)/i.test(name) && fs.statSync(path.join(target, name)).isFile()).map((name) => `${location}/${name}`);
+    const noticeNames = fs.readdirSync(target).filter((name) => (/^(?:licen[sc]e|copying|notice)(?:[.-]|$)/i.test(name)
+      || projectPackage && projectLicenseFiles.includes(name)) && fs.statSync(path.join(target, name)).isFile());
+    // Only first-party packages receive the project notices. Dependency notices
+    // must remain byte-for-byte copies of the original deployed dependency.
+    if (!projectPackage) for (const name of noticeNames) {
+      if (!fs.readFileSync(path.join(source, name)).equals(fs.readFileSync(path.join(target, name)))) {
+        throw new Error(`Third-party license notice changed while packaging: ${pkg.name}/${name}`);
+      }
+    }
+    const licenseFiles = noticeNames.map((name) => `${location}/${name}`);
     if (!licenseFiles.length) throw new Error(`No license file found for ${pkg.name}@${pkg.version}`);
     const key = `${pkg.name}@${pkg.version}`;
     const record = inventory.get(key) ?? { name: pkg.name, version: pkg.version, license: typeof pkg.license === 'string' ? pkg.license : 'SEE LICENSE FILE', locations: [], licenseFiles: [] };

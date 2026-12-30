@@ -2,7 +2,13 @@
 
 ## Unreleased
 
-暂无未发布变更。 / No unreleased changes.
+### 中文
+
+- 许可变更：采用 MIT + NO CLAUDE License（MITNC-1.0）冻结原文，仅替换本项目版权人。保留第 2(c) 条的独立用户工具选择规定；新增 LICENSE-MIT 和 LICENSING.md，说明历史 MIT 授权及第三方许可不被撤销。同步包元数据和分发许可文件，Claude/Anthropic API 兼容接口保留。
+
+### English
+
+- Licensing change: adopt the frozen MIT + NO CLAUDE License (MITNC-1.0) text with only the project copyright holder substituted, retaining section 2(c)'s independent-user provision. Preserve historical MIT grants and third-party terms in LICENSE-MIT and LICENSING.md and synchronize package/distribution metadata. Claude/Anthropic API compatibility remains implemented.
 
 ## 0.3.3 — 2026-11-14
 
